@@ -6,6 +6,7 @@ from stack import Stack
 
 _NUMBER = re.compile(r"^\d+(\.\d+)?$")
 
+
 class PostfixEvaluator:
     """Evaluate space-separated postfix expressions using +, -, *, /."""
 
@@ -59,3 +60,51 @@ class PostfixEvaluator:
         if right == 0:
             raise ZeroDivisionError("division by zero")
         return left / right
+
+
+def _run_tests():
+    """Check valid and invalid postfix expressions."""
+    evaluator = PostfixEvaluator()
+
+    valid = [
+        ("5 3 +", 8),
+        ("8 2 - 3 +", 9),
+        ("5 3 8 * +", 29),
+        ("6 2 / 3 +", 6.0),
+        ("5 8 + 3 -", 10),
+        ("5 3 + 8 *", 64),
+        ("8 2 3 * + 6 -", 8),
+        ("5 3 8 * + 2 /", 14.5),
+        ("8 2 + 3 6 * -", -8),
+        ("5 3 + 8 2 / -", 4.0),
+        ("35 27 + 3 *", 186),
+        ("23 30 15 * /", 23 / (30 * 15)),
+    ]
+    for expression, expected in valid:
+        result = evaluator.evaluate(expression)
+        assert result == expected, f"{expression}: got {result}, expected {expected}"
+        print(f"  [{expression}] = {result}")
+
+    invalid = [
+        ("26 28 + 32 2 ; - 5 /", ValueError),
+        ("2 3 4 +", ValueError),
+        ("20 29 9 * ;", ValueError),
+        ("25 23 - +", ValueError),
+        ("8 0 /", ZeroDivisionError),
+        ("5 +", ValueError),
+        ("3 + 4", ValueError),
+        ("", ValueError),
+    ]
+    for expression, error_type in invalid:
+        try:
+            evaluator.evaluate(expression)
+        except error_type as error:
+            print(f"  [{expression}] -> {error_type.__name__}: {error}")
+        else:
+            raise AssertionError(f"[{expression}] should raise {error_type.__name__}")
+
+    print("All postfix evaluator tests passed.")
+
+
+if __name__ == "__main__":
+    _run_tests()
