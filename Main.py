@@ -3,6 +3,7 @@
 from infix_converter import InfixToPostfixConverter
 from postfix_evaluator import PostfixEvaluator
 
+
 def demo_evaluator(evaluator):
     print("----- Postfix Evaluator -----")
     good = ["5 3 +", "8 2 - 3 +", "5 3 8 * + 2 /", "35 27 + 3 *"]
@@ -45,4 +46,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

@@ -85,3 +85,56 @@ class InfixToPostfixConverter:
             raise ValueError("mismatched parentheses: extra ')'")
         stack.pop()  # discard the matching '('
 
+def _run_tests():
+    """Check precedence, associativity, parentheses, and error cases."""
+    converter = InfixToPostfixConverter()
+
+    valid = [
+        ("A + B", "A B +"),
+        ("A + B * C", "A B C * +"),
+        ("( A + B ) * C", "A B + C *"),
+        ("A * B + C / D", "A B * C D / +"),
+        ("( A + B ) * ( C - D )", "A B + C D - *"),
+        ("A + B * C - D / E", "A B C * + D E / -"),
+        ("A * ( B + C ) / D", "A B C + * D /"),
+        ("( A + B * C ) / ( D - E )", "A B C * + D E - /"),
+        ("A + ( B - C ) * D", "A B C - D * +"),
+        ("( A + B * ( C - D ) ) / E", "A B C D - * + E /"),
+        ("A - B + C", "A B - C +"),  # left associativity
+        ("A / B * C", "A B / C *"),
+        ("( ( ( ( ( ( ( ( A + B ) ) ) ) ) ) ) )", "A B +"),
+        ("A", "A"),
+    ]
+    for infix, expected in valid:
+        result = converter.convert(infix)
+        assert result == expected, f"[{infix}]: got [{result}], expected [{expected}]"
+        print(f"  [{infix}] -> [{result}]")
+
+    invalid = [
+        "A + B ) C",
+        "A + B ; C",
+        "A + B @ C",
+        "+ A B",
+        "A + * B",
+        "A + B /",
+        "A B + C",
+        "A + ) B * C (",
+        "( A + B",
+        "A + B )",
+        "",
+        "A +",
+        "( )",
+    ]
+    for infix in invalid:
+        try:
+            converter.convert(infix)
+        except ValueError as error:
+            print(f"  [{infix}] -> ValueError: {error}")
+        else:
+            raise AssertionError(f"[{infix}] should raise ValueError")
+
+    print("All infix converter tests passed.")
+
+
+if __name__ == "__main__":
+    _run_tests()

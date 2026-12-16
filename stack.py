@@ -47,3 +47,35 @@ class Stack:
     def size(self):
         """Return the number of items in the stack."""
         return len(self._items)
+
+
+def _run_tests():
+    """Verify every stack operation, including empty-stack errors."""
+    s = Stack()
+    assert s.is_empty() and s.size() == 0, "new stack should be empty"
+
+    s.push(1)
+    assert not s.is_empty() and s.size() == 1, "push should change size"
+
+    s.push(2)
+    s.push(3)
+    assert s.size() == 3
+    assert s.peek() == 3, "peek returns the top item"
+    assert s.size() == 3, "peek must not remove the item"
+
+    assert [s.pop(), s.pop(), s.pop()] == [3, 2, 1], "pop is LIFO order"
+    assert s.is_empty() and s.size() == 0, "empty after removing everything"
+
+    for operation in (s.pop, s.peek):
+        try:
+            operation()
+        except IndexError as error:
+            print(f"  {operation.__name__}() on empty stack -> IndexError: {error}")
+        else:
+            raise AssertionError(f"{operation.__name__}() should raise IndexError")
+
+    print("All stack tests passed.")
+
+
+if __name__ == "__main__":
+    _run_tests()
